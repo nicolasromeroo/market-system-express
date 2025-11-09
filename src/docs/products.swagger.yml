@@ -1,0 +1,237 @@
+openapi: 3.0.0
+info:
+  title: API de Productos
+  version: 1.0.0
+  description: Documentación de endpoints relacionados con productos del supermercado
+
+tags:
+  - name: Productos
+    description: Operaciones relacionadas con productos
+
+components:
+  schemas:
+    Product:
+      type: object
+      required:
+        - title
+        - category
+        - unidadesPorBulto
+      properties:
+        title:
+          type: string
+          description: Nombre del producto
+        description:
+          type: string
+          description: Descripción detallada del producto
+        category:
+          type: string
+          description: Categoría del producto
+        stock:
+          type: number
+          description: Cantidad disponible en stock
+          default: 0
+        cantidadBultos:
+          type: number
+          description: Cantidad de bultos disponibles
+          default: 0
+        unidadesPorBulto:
+          type: number
+          description: Unidades contenidas en cada bulto
+        position:
+          type: string
+          description: Ubicación del producto en el almacén
+          default: null
+        price:
+          type: number
+          description: Precio del producto
+        tags:
+          type: array
+          items:
+            type: string
+            enum: [Nuevo, Destacado, Promo]
+          description: Etiquetas especiales del producto
+        minStock:
+          type: number
+          description: Cantidad mínima de stock permitida
+          default: 0
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+
+paths:
+  /api/products/allProducts:
+    get:
+      tags:
+        - Productos
+      summary: Obtener todos los productos
+      description: Retorna una lista de todos los productos disponibles
+      responses:
+        '200':
+          description: Lista de productos obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/products/product:
+    get:
+      tags:
+        - Productos
+      summary: Obtener un producto específico
+      description: Retorna los detalles de un producto específico
+      parameters:
+        - in: query
+          name: id
+          schema:
+            type: string
+          description: ID del producto a buscar
+      responses:
+        '200':
+          description: Producto encontrado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Producto no encontrado
+        '500':
+          description: Error del servidor
+
+  /api/products/addProduct:
+    post:
+      tags:
+        - Productos
+      summary: Agregar un nuevo producto
+      description: Crea un nuevo producto en el sistema (solo administradores)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '201':
+          description: Producto creado exitosamente
+        '400':
+          description: Datos inválidos en la solicitud
+        '401':
+          description: No autorizado
+        '403':
+          description: Acceso denegado - Se requiere rol de administrador
+        '500':
+          description: Error del servidor
+
+  /api/products/updateProduct/{id}:
+    put:
+      tags:
+        - Productos
+      summary: Actualizar un producto existente
+      description: Actualiza la información de un producto (solo administradores)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID del producto a actualizar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '200':
+          description: Producto actualizado exitosamente
+        '400':
+          description: Datos inválidos en la solicitud
+        '401':
+          description: No autorizado
+        '403':
+          description: Acceso denegado - Se requiere rol de administrador
+        '404':
+          description: Producto no encontrado
+        '500':
+          description: Error del servidor
+
+  /api/products/updateProductTags/{id}:
+    put:
+      tags:
+        - Productos
+      summary: Actualizar etiquetas de un producto
+      description: Actualiza las etiquetas de un producto específico (solo administradores)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID del producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tags:
+                  type: array
+                  items:
+                    type: string
+                    enum: [Nuevo, Destacado, Promo]
+      responses:
+        '200':
+          description: Etiquetas actualizadas exitosamente
+        '401':
+          description: No autorizado
+        '403':
+          description: Acceso denegado - Se requiere rol de administrador
+        '404':
+          description: Producto no encontrado
+        '500':
+          description: Error del servidor
+
+  /api/products/deleteProduct/{id}:
+    delete:
+      tags:
+        - Productos
+      summary: Eliminar un producto
+      description: Elimina un producto del sistema (solo administradores)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID del producto a eliminar
+      responses:
+        '200':
+          description: Producto eliminado exitosamente
+        '401':
+          description: No autorizado
+        '403':
+          description: Acceso denegado - Se requiere rol de administrador
+        '404':
+          description: Producto no encontrado
+        '500':
+          description: Error del servidor
